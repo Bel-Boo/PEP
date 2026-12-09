@@ -46,9 +46,11 @@ if pregunta:
                 },
                 timeout=30,
             )
-            r.raise_for_status()
-            respuesta = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+            if r.status_code != 200:
+                respuesta = f"Error {r.status_code} de Gemini: {r.text[:400]}"
+            else:
+                respuesta = r.json()["candidates"][0]["content"]["parts"][0]["text"]
         except Exception as e:
-            respuesta = f"No pude responder ahora ({type(e).__name__}). Revisa la clave o el modelo en Secrets."
+            respuesta = f"No pude responder ahora ({type(e).__name__}: {e})."
     st.session_state.chat.append({"role": "assistant", "text": respuesta})
     st.chat_message("assistant").write(respuesta)
